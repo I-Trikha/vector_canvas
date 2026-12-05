@@ -33,55 +33,7 @@ npm run build && npm run bench   # headless benchmark, writes benchmarks/results
 | Reorder | `]` `[` step, Shift for front/back, or drag in the layers panel |
 | Nudge | Arrows (Shift = 10) |
 
-## Architecture
 
-```mermaid
-flowchart TD
-  subgraph ui [ui: React]
-    Panels[Toolbar, Layers, Properties]
-    View[CanvasView]
-  end
-  subgraph editor [editor: no DOM]
-    Ctl[Editor: selection, tools, gestures]
-  end
-  subgraph core [core: pure model]
-    Edits[edits: intent to operations]
-    Hist[History: commands]
-    Doc[VectorDocument]
-    Scene[Scene: world matrices, paint order]
-    QT[Quadtree]
-  end
-  subgraph render [render]
-    Sched[RenderScheduler rAF]
-    Canvas[renderer, overlay]
-    Export[SVG, PNG]
-  end
-  Save[persistence: Autosave to IndexedDB]
-
-  Panels --> Ctl
-  View --> Ctl
-  Ctl --> Edits
-  Ctl --> Hist
-  Hist -->|apply operations| Doc
-  Ctl -->|drag previews| Doc
-  Doc -->|change events| Scene
-  Scene --> QT
-  Doc -->|change events| Ctl
-  Ctl -->|request redraw| Sched
-  Sched --> Canvas
-  Canvas -->|visible items| Scene
-  Export --> Scene
-  Doc --> Save
-```
-
-| Folder | Contents | Depends on |
-|---|---|---|
-| `src/core` | Matrices, node types, operations, history, quadtree, scene, serialization | nothing |
-| `src/render` | Camera, canvas renderer, overlay, scheduler, SVG and PNG export | core (overlay reads editor state) |
-| `src/editor` | Input handling and commands | core, render camera and bounds |
-| `src/persistence` | IndexedDB and debounced autosave | nothing |
-| `src/ui` | React components | all of the above |
-| `src/bench` | Benchmark page | core, render |
 
 ## Design decisions and trade-offs
 
